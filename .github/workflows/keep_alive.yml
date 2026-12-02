@@ -2,14 +2,16 @@ name: CogniRAG-AI Keep-Alive
 
 on:
   schedule:
-    - cron: '0 * * * *'
-  workflow_dispatch: 
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 jobs:
   ping-app:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -22,9 +24,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install playwright
           playwright install chromium
+          playwright install-deps chromium
 
-      - name: Run Keep-Alive Script
+      - name: Run Playwright Ping Script
         env:
           STREAMLIT_APP_URL: ${{ secrets.STREAMLIT_APP_URL }}
         run: |
-          python keep_alive.py
+          for i in {1..6}; do
+            echo "Ping $i/6"
+            python keep_alive.py
+            if [ $i -lt 6 ]; then
+              sleep 600
+            fi
+          done
